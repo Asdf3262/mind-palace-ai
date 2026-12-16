@@ -43,6 +43,7 @@ Stack (decided): NestJS · Drizzle ORM · PostgreSQL + pgvector · Next.js · Ta
 | `.claude/skills/spec/` | `/spec`: turn a feature idea into a reviewable spec |
 | `.claude/hooks/guard-bash.mjs` | Blocks destructive shell commands and `.env` reads |
 | `.claude/hooks/protect-files.mjs` | Blocks edits to `.env`, lockfile, `.git/` and committed migrations |
+| `.claude/hooks/architect-docs-only.mjs`, `reviewer-readonly-bash.mjs` | Agent-scoped (declared in agent frontmatter): enforce each agent's limits |
 
 After changing a hook, run `node .claude/hooks/test-hooks.mjs`. Rationale and roadmap: `docs/ai-workflow.md`.
 
