@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+build/
+.next/
+out/
+.turbo/
+*.tsbuildinfo
+
+# Test and coverage
+coverage/
+playwright-report/
+test-results/
+
+# Environment & secrets (only the example is committed)
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Claude Code: personal, machine-local state
+CLAUDE.local.md
+.claude/settings.local.json
+.claude/worktrees/
+
+# Local scratch (originals, notes not meant for the repo)
+.local/

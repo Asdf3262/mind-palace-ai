@@ -1,0 +1,8 @@
+# Normalise line endings in the repo; check out LF everywhere (Docker, shell scripts, hooks)
+* text=auto eol=lf
+
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.webp binary
+*.ico  binary
