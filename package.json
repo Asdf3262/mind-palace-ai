@@ -1,0 +1,29 @@
+{
+  "name": "mind-palace-ai",
+  "private": true,
+  "description": "Mind Palace: a personal second brain. Capture knowledge, connect it, explore it, ask about it.",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=22.22.3"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "check": "turbo run lint typecheck test",
+    "contracts": "turbo run generate --filter=@mind-palace/contracts",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:up": "docker compose --project-directory . -f infra/docker/compose.yaml up -d postgres",
+    "db:down": "docker compose --project-directory . -f infra/docker/compose.yaml down",
+    "db:generate": "pnpm --filter @mind-palace/api db:generate",
+    "db:migrate": "pnpm --filter @mind-palace/api db:migrate"
+  },
+  "devDependencies": {
+    "prettier": "3.10.3",
+    "turbo": "2.11.14",
+    "typescript": "6.0.3"
+  }
+}

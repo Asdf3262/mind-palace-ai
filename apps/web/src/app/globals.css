@@ -1,0 +1,26 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens for the dark, cinematic identity in docs/product/vision.md.
+ * Starting values, to be refined with the design work.
+ */
+@theme {
+  --color-void: #05060a;
+  --color-nebula: #0d1020;
+  --color-starlight: #e8ecff;
+  --color-dim: #8a90b0;
+  --color-synapse: #7c8cff;
+  --color-aurora: #4fd1c5;
+  --color-ember: #f59e7a;
+
+  --font-sans: ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--color-void);
+  color: var(--color-starlight);
+}

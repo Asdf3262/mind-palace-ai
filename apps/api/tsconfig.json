@@ -1,0 +1,12 @@
+{
+  "extends": "@mind-palace/config/tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "dist",
+    "rootDir": ".",
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "resolvePackageJsonExports": true,
+    "types": ["node", "vitest/globals"]
+  },
+  "include": ["src", "test", "drizzle.config.ts", "vitest.config.ts", "eslint.config.js"]
+}

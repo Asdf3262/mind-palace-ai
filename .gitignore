@@ -39,3 +39,6 @@ CLAUDE.local.md
 
 # Local scratch (originals, notes not meant for the repo)
 .local/
+
+# Next.js: regenerated on every dev/build run
+next-env.d.ts

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "globalPassThroughEnv": ["DATABASE_URL", "API_PORT", "API_URL", "NODE_ENV"],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**"]
+    },
+    "typecheck": {
+      "dependsOn": ["^build"]
+    },
+    "lint": {
+      "dependsOn": ["^build"]
+    },
+    "test": {
+      "dependsOn": ["^build"]
+    },
+    "dev": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "persistent": true
+    },
+    "openapi": {
+      "dependsOn": ["build"],
+      "outputs": ["$TURBO_ROOT$/packages/contracts/openapi.json"]
+    },
+    "generate": {
+      "dependsOn": ["@mind-palace/api#openapi"],
+      "outputs": ["src/schema.d.ts"]
+    }
+  }
+}

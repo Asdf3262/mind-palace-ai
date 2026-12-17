@@ -1,0 +1,10 @@
+pnpm-lock.yaml
+**/dist
+**/.next
+**/.turbo
+**/coverage
+apps/api/drizzle
+packages/contracts/openapi.json
+packages/contracts/src/schema.d.ts
+docs
+.local
