@@ -1,6 +1,6 @@
 # ADR-0007: Toolchain for the monorepo scaffold
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-17)
 - **Date:** 2026-12-16
 - **Related:** [ADR-0001](0001-postgresql-with-pgvector.md), [ADR-0006](0006-drizzle-orm.md)
 

@@ -11,4 +11,4 @@ New ADRs are numbered sequentially. To change an accepted decision, write a new 
 | [0004](0004-replaceable-embedding-provider.md) | Replaceable embedding provider, introduced only in phase 3 | Accepted (provider deferred) |
 | [0005](0005-ai-writes-are-suggestions.md) | AI writes are suggestions; provenance on every connection | Accepted |
 | [0006](0006-drizzle-orm.md) | Drizzle ORM for schema, migrations and queries | Accepted (version corrected 2026-12-16) |
-| [0007](0007-toolchain.md) | Toolchain for the monorepo scaffold | Proposed |
+| [0007](0007-toolchain.md) | Toolchain for the monorepo scaffold | Accepted |
