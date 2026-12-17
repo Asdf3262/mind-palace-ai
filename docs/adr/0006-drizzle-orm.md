@@ -3,7 +3,9 @@
 - **Status:** Accepted
 - **Date:** 2026-12-15
 - **Supersedes:** [ADR-0002](0002-prisma-with-typed-raw-sql.md) (Prisma with typed raw SQL)
-- **Related:** [ADR-0001](0001-postgresql-with-pgvector.md), [ADR-0003](0003-search-strategy.md)
+- **Related:** [ADR-0001](0001-postgresql-with-pgvector.md), [ADR-0003](0003-search-strategy.md), [ADR-0007](0007-toolchain.md)
+
+> **Correction, 2026-12-16 (at scaffold time).** This ADR first said "Drizzle ORM 1.x" and "Drizzle reached 1.0 recently". The npm registry shows otherwise: the stable `latest` is 0.45.4, and 1.0 is at `1.0.0-rc.6` (Nov 20, 2026), with no published date for stable. Drizzle's docs now describe 1.0. The owner chose **1.0.0-rc.6, pinned exactly**, moving to 1.0 stable when it ships. That is the same release-candidate risk this ADR held against Prisma 8. The difference: Drizzle's other advantages stand on their own, the docs match the code, and there is no 0.x → 1.0 migration later. The decision is otherwise unchanged; the corrected statements are marked below.
 
 ## Context
 
@@ -14,7 +16,7 @@ ADR-0001 moved Mind Palace to PostgreSQL + pgvector. The features that matter mo
 
 ## Decision
 
-Use **Drizzle ORM 1.x** with **drizzle-kit** migrations, and the `node-postgres` (`pg`) driver.
+Use **Drizzle ORM 1.0** (release candidate `1.0.0-rc.6` until 1.0 is stable; *corrected 2026-12-16*) with **drizzle-kit** migrations, and the `node-postgres` (`pg`) driver.
 
 1. **The schema is TypeScript** (`apps/api/src/database/schema/*.ts`) and describes the *whole* database, including the parts Prisma could not:
    ```ts
@@ -37,8 +39,8 @@ Use **Drizzle ORM 1.x** with **drizzle-kit** migrations, and the `node-postgres`
    - Vector similarity: `cosineDistance()` / `sql` with typed columns.
    - Full-text search, RRF fusion and recursive graph CTEs: the `sql` template. It stays parameterised (never string-concatenated) and still references schema columns, so renames are type-checked.
    - All of these sit behind repository classes (`MemoriesRepository`, `SearchRepository`, `GraphRepository`). Services never build queries themselves.
-4. **NestJS integration:** a global `DatabaseModule` provides the Drizzle instance under an injection token, built from `ConfigService`. NestJS has no first-party module for Drizzle, or for Prisma; both integrate through a small custom provider like this.
-5. **Versions are pinned exactly.** Drizzle reached 1.0 recently. Upgrades are deliberate, and the generated SQL is checked with each one.
+4. **NestJS integration:** a global `DatabaseModule` provides the Drizzle instance under an injection token, built from the validated environment (`loadEnv()` in `apps/api/src/config/env.ts`; *corrected 2026-12-16*, previously "`ConfigService`"). NestJS has no first-party module for Drizzle, or for Prisma; both integrate through a small custom provider like this.
+5. **Versions are pinned exactly.** `drizzle-orm` and `drizzle-kit` stay on the same exact release. Upgrades are deliberate, including rc → stable, and the generated SQL is checked with each one. (*Corrected 2026-12-16*: this previously said Drizzle had reached 1.0.)
 
 ## Alternatives considered
 
