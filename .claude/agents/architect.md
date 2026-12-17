@@ -6,7 +6,7 @@ model: inherit
 color: purple
 hooks:
   PreToolUse:
-    - matcher: "Edit|Write|NotebookEdit"
+    - matcher: 'Edit|Write|NotebookEdit'
       hooks:
         - type: command
           command: 'node "$CLAUDE_PROJECT_DIR/.claude/hooks/architect-docs-only.mjs"'

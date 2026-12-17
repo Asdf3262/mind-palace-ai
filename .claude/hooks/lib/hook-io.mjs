@@ -53,7 +53,9 @@ export async function guarded(hookFile, body) {
   try {
     await body();
   } catch (err) {
-    process.stderr.write(`.claude/hooks/${hookFile} crashed, so the call is blocked: ${err?.stack ?? err}\n`);
+    process.stderr.write(
+      `.claude/hooks/${hookFile} crashed, so the call is blocked: ${err?.stack ?? err}\n`,
+    );
     process.exit(2);
   }
 }
@@ -135,11 +137,26 @@ function splitWords(segment) {
 }
 
 // Words that run the next word as the command.
-const WRAPPERS = new Set(['sudo', 'command', 'builtin', 'exec', 'nohup', 'time', 'nice', 'env', 'xargs']);
+const WRAPPERS = new Set([
+  'sudo',
+  'command',
+  'builtin',
+  'exec',
+  'nohup',
+  'time',
+  'nice',
+  'env',
+  'xargs',
+]);
 
 /** Normalise a command name: /bin/rm, \rm, rm.exe and RM all become rm. */
 export function commandName(word = '') {
-  return word.replace(/^\\/, '').split(/[\\/]/).pop().toLowerCase().replace(/\.exe$/, '');
+  return word
+    .replace(/^\\/, '')
+    .split(/[\\/]/)
+    .pop()
+    .toLowerCase()
+    .replace(/\.exe$/, '');
 }
 
 /**

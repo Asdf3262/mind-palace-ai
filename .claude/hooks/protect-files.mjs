@@ -3,7 +3,7 @@
 // - .env files: secrets, never written by Claude (.env.example is fine)
 // - pnpm-lock.yaml: owned by pnpm; change it by running pnpm, not by editing
 // - .git/: git internals
-// - tracked Drizzle migrations (SQL and meta snapshots): immutable once tracked by git
+// - tracked Drizzle migrations (SQL and snapshots): immutable once tracked by git
 //   (staged or committed); generate a new migration instead (ADR-0006). A migration
 //   generated but not yet added to git can still be edited.
 // Names are compared case-insensitively, as on Windows `.ENV` is the same file as `.env`,
@@ -45,7 +45,11 @@ await guarded('protect-files.mjs', async () => {
   if (/(^|\/)\.git\//.test(normalized)) {
     deny('Files inside .git/ are git internals.');
   }
-  if (/(^|\/)drizzle\/(.*\.sql|meta\/.*\.json)$/.test(normalized) && isTrackedByGit(file)) {
+  // drizzle-kit 1.x: drizzle/<timestamp>_<name>/{migration.sql,snapshot.json}; 0.x: drizzle/*.sql + drizzle/meta/*.json
+  if (
+    /(^|\/)drizzle\/(.*\.sql|.*\/snapshot\.json|meta\/.*\.json)$/.test(normalized) &&
+    isTrackedByGit(file)
+  ) {
     deny(
       'This migration is already tracked by git, so it may have run somewhere. Generate a new migration instead of editing it (ADR-0006).',
     );

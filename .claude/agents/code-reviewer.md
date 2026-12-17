@@ -6,7 +6,7 @@ model: inherit
 color: cyan
 hooks:
   PreToolUse:
-    - matcher: "Bash|PowerShell"
+    - matcher: 'Bash|PowerShell'
       hooks:
         - type: command
           command: 'node "$CLAUDE_PROJECT_DIR/.claude/hooks/reviewer-readonly-bash.mjs"'

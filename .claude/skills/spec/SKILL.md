@@ -1,7 +1,7 @@
 ---
 name: spec
 description: Turn a feature idea into a reviewable spec in docs/specs before any code is written, covering user value, scope, UX, API and data changes, acceptance criteria, test plan and open questions. Use when starting a new feature or a substantial change to one.
-argument-hint: "<feature idea>"
+argument-hint: '<feature idea>'
 ---
 
 # Write a feature spec
@@ -28,30 +28,39 @@ Feature: $ARGUMENTS
 - **Phase:** 1–4 (see architecture overview)
 
 ## Why
+
 The user problem, in the vision's words. What gets better when this exists.
 
 ## Scope
+
 **In:** …
 **Out (and why):** …
 
 ## User experience
+
 Main flow step by step; empty, loading and error states; how it fits the visual identity.
 
 ## API
+
 Endpoints (method, path, request/response shape), auth, owner scoping.
 
 ## Data
+
 New or changed tables and columns, indexes, migration notes. Invariants touched (ADR-0005 etc.).
 
 ## AI involvement (if any)
+
 What is sent to which provider, `ai_excluded` handling, suggestion flow, how it degrades with no provider.
 
 ## Acceptance criteria
+
 - [ ] Given … when … then …
 
 ## Test plan
+
 Unit / integration (real Postgres) / e2e. Fixtures needed.
 
 ## Decisions needed
+
 ## Open questions
 ```

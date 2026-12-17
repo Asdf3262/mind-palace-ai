@@ -16,13 +16,23 @@
 
 import { readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { ask, deny, guarded, isEnvFile, parseCommands, pass, readHookInput } from './lib/hook-io.mjs';
+import {
+  ask,
+  deny,
+  guarded,
+  isEnvFile,
+  parseCommands,
+  pass,
+  readHookInput,
+} from './lib/hook-io.mjs';
 
 const HOOK = 'guard-bash.mjs';
 
 /** Split --opt=value, -Opt:value into [--opt, value]. Leaves C:\path alone. */
-const expand = (args) => args.flatMap((a) => (/^-{1,2}[\w-]+[=:]./.test(a) ? a.split(/[=:](.*)/s).slice(0, 2) : [a]));
-const shortCluster = (a, letter) => new RegExp(`^-[a-z]*${letter}[a-z]*$`, 'i').test(a) && a.length <= 5;
+const expand = (args) =>
+  args.flatMap((a) => (/^-{1,2}[\w-]+[=:]./.test(a) ? a.split(/[=:](.*)/s).slice(0, 2) : [a]));
+const shortCluster = (a, letter) =>
+  new RegExp(`^-[a-z]*${letter}[a-z]*$`, 'i').test(a) && a.length <= 5;
 
 // --- git ------------------------------------------------------------------------------
 
@@ -38,13 +48,20 @@ function gitSub(args) {
 function gitRule({ cmd, args }) {
   if (cmd !== 'git') return null;
   const { sub, rest } = gitSub(args);
-  if (rest.includes('--no-verify') || (sub === 'commit' && rest.some((a) => shortCluster(a, 'n')))) {
+  if (
+    rest.includes('--no-verify') ||
+    (sub === 'commit' && rest.some((a) => shortCluster(a, 'n')))
+  ) {
     return ['deny', 'Skipping git hooks bypasses the project checks.'];
   }
   if (sub === 'push') {
     const force = rest.some((a) => a === '--force' || shortCluster(a, 'f') || /^\+./.test(a));
-    if (force) return ['deny', 'Force-pushing rewrites shared history. --force-with-lease is allowed.'];
-    return ['ask', 'Pushing publishes commits. CLAUDE.md: never push without the owner\'s go-ahead.'];
+    if (force)
+      return ['deny', 'Force-pushing rewrites shared history. --force-with-lease is allowed.'];
+    return [
+      'ask',
+      "Pushing publishes commits. CLAUDE.md: never push without the owner's go-ahead.",
+    ];
   }
   if (sub === 'reset' && rest.includes('--hard')) {
     return ['deny', 'git reset --hard discards uncommitted work irreversibly.'];
@@ -53,7 +70,10 @@ function gitRule({ cmd, args }) {
     return ['deny', 'git clean -f deletes untracked files irreversibly.'];
   }
   if (sub === 'grep' && rest.some((a) => a === '--no-index' || a === '--no-exclude-standard')) {
-    return ['deny', 'git grep --no-index searches ignored files, including .env. Use the Grep tool.'];
+    return [
+      'deny',
+      'git grep --no-index searches ignored files, including .env. Use the Grep tool.',
+    ];
   }
   return null;
 }
@@ -69,12 +89,17 @@ function ghRule({ cmd, args }) {
   if (!group || group.startsWith('-') || group === 'help' || args.includes('--help')) return null;
   if (group === 'api') {
     const method = expand(args).find((a, i, all) => ['-X', '--method'].includes(all[i - 1]));
-    const writes = (method && method.toUpperCase() !== 'GET') || args.some((a) => /^(-f|-F|--field|--raw-field|--input)(=|$)/.test(a));
+    const writes =
+      (method && method.toUpperCase() !== 'GET') ||
+      args.some((a) => /^(-f|-F|--field|--raw-field|--input)(=|$)/.test(a));
     return writes ? ['ask', 'gh api with a write method changes GitHub.'] : null;
   }
   if (group === 'auth' && action === 'status') return null;
   if (GH_READ.has(action)) return null;
-  return ['ask', `gh ${group} ${action ?? ''} may change something on GitHub.`.replace(/\s+\./, '.')];
+  return [
+    'ask',
+    `gh ${group} ${action ?? ''} may change something on GitHub.`.replace(/\s+\./, '.'),
+  ];
 }
 
 // --- recursive deletes of roots, drives, home, parent or wildcard -----------------------
@@ -94,9 +119,12 @@ function deleteRule({ cmd, args }) {
   if (!DELETE_COMMANDS.has(cmd)) return null;
   // -r -R -rf -fr (short clusters), -Recurse and any prefix from -rec, --recursive
   const recursive = args.some(
-    (a) => shortCluster(a, 'r') || /^-rec/i.test(a) || a === '--recursive' || a === '--no-preserve-root',
+    (a) =>
+      shortCluster(a, 'r') || /^-rec/i.test(a) || a === '--recursive' || a === '--no-preserve-root',
   );
-  const targets = expand(args).filter((a) => !a.startsWith('-')).flatMap((a) => a.split(','));
+  const targets = expand(args)
+    .filter((a) => !a.startsWith('-'))
+    .flatMap((a) => a.split(','));
   return recursive && targets.some((t) => DANGEROUS_TARGETS.some((re) => re.test(t)))
     ? ['deny', 'Recursive delete of a root, drive, home, parent or wildcard path.']
     : null;
@@ -108,21 +136,45 @@ function dataRule({ cmd, args, text }) {
   const words = [cmd, ...args].map((w) => w.toLowerCase());
   const dk = words.findIndex((w) => w === 'drizzle-kit' || w.endsWith('/drizzle-kit'));
   if (dk >= 0 && ['push', 'drop'].includes(words[dk + 1])) {
-    return ['deny', 'drizzle-kit push/drop changes the database without a reviewed migration (ADR-0006). Use generate + migrate; the user can run push themselves against a throwaway local DB.'];
+    return [
+      'deny',
+      'drizzle-kit push/drop changes the database without a reviewed migration (ADR-0006). Use generate + migrate; the user can run push themselves against a throwaway local DB.',
+    ];
   }
   if (cmd === 'docker' || cmd === 'docker-compose') {
     if (words.includes('down') && (words.includes('-v') || words.includes('--volumes'))) {
       return ['deny', 'Removing Compose volumes deletes the local database.'];
     }
-    if ((words.includes('volume') && (words.includes('rm') || words.includes('prune'))) || (words.includes('system') && words.includes('prune'))) {
+    if (
+      (words.includes('volume') && (words.includes('rm') || words.includes('prune'))) ||
+      (words.includes('system') && words.includes('prune'))
+    ) {
       return ['deny', 'Pruning Docker volumes/system can delete the local database.'];
     }
-    const safeConfig = ['--no-interpolate', '--services', '--volumes', '--profiles', '--images', '-q', '--quiet'];
-    if (words.includes('config') && words.includes(cmd === 'docker' ? 'compose' : 'config') && !words.some((w) => safeConfig.includes(w))) {
-      return ['deny', 'docker compose config prints values interpolated from .env. Add --no-interpolate.'];
+    const safeConfig = [
+      '--no-interpolate',
+      '--services',
+      '--volumes',
+      '--profiles',
+      '--images',
+      '-q',
+      '--quiet',
+    ];
+    if (
+      words.includes('config') &&
+      words.includes(cmd === 'docker' ? 'compose' : 'config') &&
+      !words.some((w) => safeConfig.includes(w))
+    ) {
+      return [
+        'deny',
+        'docker compose config prints values interpolated from .env. Add --no-interpolate.',
+      ];
     }
   }
-  if ((cmd === 'psql' || (cmd === 'docker' && words.includes('exec'))) && /\b(?:DROP\s+(?:DATABASE|SCHEMA|TABLE)|TRUNCATE)\b/i.test(text)) {
+  if (
+    (cmd === 'psql' || (cmd === 'docker' && words.includes('exec'))) &&
+    /\b(?:DROP\s+(?:DATABASE|SCHEMA|TABLE)|TRUNCATE)\b/i.test(text)
+  ) {
     return ['deny', 'Destructive SQL against a database.'];
   }
   return null;
@@ -143,11 +195,18 @@ function envRule({ cmd, args }) {
   words.forEach((w, i) => {
     const prev = (words[i - 1] ?? '').toLowerCase();
     // --env-file hands the file to a program without printing it; --exclude keeps it out
-    if (['--env-file', '--exclude', '--exclude-dir', '-exclude', '--glob', '-g', '--iglob'].includes(prev)) exempt.add(i);
+    if (
+      ['--env-file', '--exclude', '--exclude-dir', '-exclude', '--glob', '-g', '--iglob'].includes(
+        prev,
+      )
+    )
+      exempt.add(i);
   });
   if (COPIERS.has(cmd)) {
     // copying *to* .env (cp .env.example .env) reads nothing secret
-    const destFlag = words.findIndex((w) => ['-destination', '-dest', '-t', '--target-directory'].includes(w.toLowerCase()));
+    const destFlag = words.findIndex((w) =>
+      ['-destination', '-dest', '-t', '--target-directory'].includes(w.toLowerCase()),
+    );
     if (destFlag >= 0) exempt.add(destFlag + 1);
     else {
       const positional = words.map((w, i) => [w, i]).filter(([w]) => !w.startsWith('-'));
@@ -155,7 +214,12 @@ function envRule({ cmd, args }) {
     }
   }
   const named = words.some((w, i) => !exempt.has(i) && isEnvFile(w));
-  return named ? ['deny', 'This command names a .env file, which holds secrets. Use .env.example for structure.'] : null;
+  return named
+    ? [
+        'deny',
+        'This command names a .env file, which holds secrets. Use .env.example for structure.',
+      ]
+    : null;
 }
 
 const SKIP_DIRS = new Set(['node_modules', '.git', '.next', '.turbo', 'dist', 'coverage']);
@@ -179,19 +243,34 @@ function containsEnvFile(dir, depth = 5) {
 function recursiveSearchRule({ cmd, args }) {
   const excludesEnv = args.some((a) => /\.env/i.test(a));
   if (excludesEnv) return null;
-  if (['grep', 'egrep', 'fgrep'].includes(cmd) && args.some((a) => shortCluster(a, 'r') || a === '--recursive' || a === '--dereference-recursive')) {
+  if (
+    ['grep', 'egrep', 'fgrep'].includes(cmd) &&
+    args.some((a) => shortCluster(a, 'r') || a === '--recursive' || a === '--dereference-recursive')
+  ) {
     // grep [flags] PATTERN [PATH...], or grep -e PATTERN [PATH...]; no path means "."
     const positional = expand(args).filter((a) => !a.startsWith('-'));
     const paths = positional.slice(1); // the first is the pattern (or the -e value)
-    const reachesEnv = (paths.length ? paths : ['.']).some((p) => containsEnvFile(path.resolve(CWD, p)));
+    const reachesEnv = (paths.length ? paths : ['.']).some((p) =>
+      containsEnvFile(path.resolve(CWD, p)),
+    );
     return reachesEnv
-      ? ['deny', "This recursive search reaches a .env file. Use the Grep tool (it honours .gitignore and the permission rules), or add --exclude='.env*'."]
+      ? [
+          'deny',
+          "This recursive search reaches a .env file. Use the Grep tool (it honours .gitignore and the permission rules), or add --exclude='.env*'.",
+        ]
       : null;
   }
   const findstrRecursive = cmd === 'findstr' && args.some((a) => /^\/s$/i.test(a));
-  const rgUnrestricted = cmd === 'rg' && (args.some((a) => /^-u{2,}$/.test(a) || a === '--unrestricted') || (args.some((a) => a.startsWith('--no-ignore') || a === '-u') && args.some((a) => a === '--hidden' || a === '-.')));
+  const rgUnrestricted =
+    cmd === 'rg' &&
+    (args.some((a) => /^-u{2,}$/.test(a) || a === '--unrestricted') ||
+      (args.some((a) => a.startsWith('--no-ignore') || a === '-u') &&
+        args.some((a) => a === '--hidden' || a === '-.')));
   return findstrRecursive || rgUnrestricted
-    ? ['deny', "A recursive search would also read .env. Use the Grep tool (it honours .gitignore and the permission rules), or add --exclude='.env*'."]
+    ? [
+        'deny',
+        "A recursive search would also read .env. Use the Grep tool (it honours .gitignore and the permission rules), or add --exclude='.env*'.",
+      ]
     : null;
 }
 
@@ -208,7 +287,8 @@ await guarded(HOOK, async () => {
   if (input?.cwd) CWD = input.cwd;
   const results = parseCommands(line).flatMap((c) => RULES.map((rule) => rule(c)).filter(Boolean));
   const denied = results.find(([d]) => d === 'deny');
-  if (denied) deny(HOOK, `${denied[1]} If this is really intended, ask the user to run it themselves.`);
+  if (denied)
+    deny(HOOK, `${denied[1]} If this is really intended, ask the user to run it themselves.`);
   const asked = results.find(([d]) => d === 'ask');
   if (asked) ask(HOOK, asked[1]);
   pass();

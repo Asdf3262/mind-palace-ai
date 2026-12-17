@@ -12,14 +12,19 @@ const hook = (name) => path.join(root, '.claude/hooks', name);
 // A throwaway repo: a committed migration, a dummy .env (no real secrets) in apps/api,
 // and a docs folder without one.
 const fixture = mkdtempSync(path.join(tmpdir(), 'mp-hooks-'));
-mkdirSync(path.join(fixture, 'apps/api/drizzle'), { recursive: true });
+mkdirSync(path.join(fixture, 'apps/api/drizzle/20260101000000_init'), { recursive: true });
 mkdirSync(path.join(fixture, 'docs'));
 writeFileSync(path.join(fixture, 'apps/api/drizzle/0000_init.sql'), 'select 1;\n');
+writeFileSync(
+  path.join(fixture, 'apps/api/drizzle/20260101000000_init/migration.sql'),
+  'select 1;\n',
+);
+writeFileSync(path.join(fixture, 'apps/api/drizzle/20260101000000_init/snapshot.json'), '{}\n');
 writeFileSync(path.join(fixture, 'apps/api/.env'), 'DUMMY=1\n');
 writeFileSync(path.join(fixture, 'docs/notes.md'), 'notes\n');
 const git = (...args) => execFileSync('git', args, { cwd: fixture, stdio: 'ignore' });
 git('init', '-q');
-git('add', 'apps/api/drizzle/0000_init.sql');
+git('add', 'apps/api/drizzle');
 git('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'init');
 
 const run = (hookFile, input, projectDir = root) => {
@@ -168,6 +173,9 @@ const suites = {
       [path.join(fixture, 'apps', 'api', 'drizzle', '0000_init.sql'), 'deny'],
       ['apps/api/drizzle/0001_new.sql', 'allow'], // not yet in git: editable
       ['apps/api/drizzle/meta/0001_snapshot.json', 'allow'],
+      ['apps/api/drizzle/20260101000000_init/migration.sql', 'deny'], // drizzle-kit 1.x layout
+      ['apps/api/drizzle/20260101000000_init/snapshot.json', 'deny'],
+      ['apps/api/drizzle/20260102000000_next/migration.sql', 'allow'],
       ['README.md', 'allow'],
     ],
   },
@@ -199,6 +207,8 @@ const suites = {
       ['cd "D:/Development/New folder" && git status --short', 'allow'],
       ['ls -la apps', 'allow'],
       ['pnpm typecheck', 'allow'],
+      ['pnpm check', 'allow'],
+      ['pnpm check:fix', 'deny'],
       ['pnpm --filter api test 2>&1', 'allow'],
       ['node .claude/hooks/test-hooks.mjs', 'allow'],
       ['git checkout .', 'deny'],
